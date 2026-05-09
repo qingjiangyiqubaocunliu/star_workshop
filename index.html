@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>星工坊 - 职场任务引导助手</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: linear-gradient(135deg, #FFF5E6 0%, #FFE4CC 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        /* 首页样式 */
+        .header {
+            text-align: center;
+            padding: 30px 0;
+        }
+
+        .logo {
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+
+        .title {
+            font-size: 32px;
+            font-weight: 700;
+            color: #E67E22;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #666;
+        }
+
+        .date-info {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .date-info .day {
+            font-size: 24px;
+            font-weight: 700;
+            color: #E67E22;
+        }
+
+        .section-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 30px 0 15px;
+            color: #333;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .task-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            border: 3px solid transparent;
+        }
+
+        .task-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.12);
+            border-color: #E67E22;
+        }
+
+        .task-card-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .task-icon {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(135deg, #FFE4CC 0%, #FFD4A8 100%);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+        }
+
+        .task-info h3 {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .task-info p {
+            font-size: 16px;
+            color: #888;
+        }
+
+        .task-meta {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .task-tag {
+            background: #FFF5E6;
+            color: #E67E22;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        /* 任务详情页样式 */
+        .page {
+            display: none;
+        }
+
+        .page.active {
+            display: block;
+        }
+
+        .back-btn {
+            background: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .task-header {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .task-header .icon {
+            font-size: 80px;
+            margin-bottom: 15px;
+        }
+
+        .task-header h2 {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            background: #EEE;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #E67E22 0%, #F39C12 100%);
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s ease;
+        }
+
+        .step-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-left: 5px solid #E67E22;
+        }
+
+        .step-number {
+            display: inline-block;
+            background: #E67E22;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .step-icon {
+            font-size: 60px;
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .step-text {
+            font-size: 22px;
+            line-height: 1.6;
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .voice-btn {
+            background: #FFF5E6;
+            border: 2px solid #E67E22;
+            color: #E67E22;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 auto;
+        }
+
+        .complete-btn {
+            background: linear-gradient(135deg, #E67E22 0%, #F39C12 100%);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            border-radius: 30px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 20px;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .complete-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .complete-btn:disabled {
+            background: #CCC;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        /* 完成页样式 */
+        .success-page {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .success-icon {
+            font-size: 120px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .success-title {
+            font-size: 36px;
+            font-weight: 700;
+            color: #E67E22;
+            margin-bottom: 15px;
+        }
+
+        .success-message {
+            font-size: 22px;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .star-reward {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .stars {
+            font-size: 50px;
+            margin: 15px 0;
+        }
+
+        .back-home-btn {
+            background: linear-gradient(135deg, #E67E22 0%, #F39C12 100%);
+            color: white;
+            border: none;
+            padding: 20px 50px;
+            border-radius: 30px;
+            font-size: 22px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 30px;
+            box-shadow: 0 4px 15px rgba(230, 126, 34, 0.3);
+        }
+
+        /* 步骤执行页 */
+        .current-step {
+            background: white;
+            border-radius: 24px;
+            padding: 35px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.12);
+            margin-bottom: 25px;
+        }
+
+        .step-counter {
+            font-size: 18px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+
+        .step-image {
+            font-size: 100px;
+            margin: 30px 0;
+        }
+
+        .step-instruction {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+            line-height: 1.5;
+            margin-bottom: 25px;
+        }
+
+        .timer-box {
+            background: #FFF5E6;
+            border-radius: 16px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+
+        .timer-label {
+            font-size: 16px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .timer-display {
+            font-size: 48px;
+            font-weight: 700;
+            color: #E67E22;
+            font-family: monospace;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 18px;
+            border-radius: 16px;
+            font-size: 20px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.02);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #E67E22 0%, #F39C12 100%);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #EEE;
+            color: #666;
+        }
+
+        /* 提示信息 */
+        .tip-box {
+            background: #E8F6F3;
+            border-left: 4px solid #1ABC9C;
+            padding: 15px 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 15px 0;
+            font-size: 16px;
+            color: #16A085;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 首页 -->
+        <div id="homePage" class="page active">
+            <div class="header">
+                <div class="logo">⭐</div>
+                <h1 class="title">星工坊</h1>
+                <p class="subtitle">职场任务引导助手</p>
+            </div>
+
+            <div class="date-info">
+                <div class="day">📅 今天是 2026年5月9日</div>
+                <p style="margin-top: 10px; color: #666;">加油！今天也要完成任务哦 💪</p>
+            </div>
+
+            <h2 class="section-title">
+                <span>📋</span>
+                今日任务
+            </h2>
+
+            <div class="task-card" onclick="startTask('latte')">
+                <div class="task-card-header">
+                    <div class="task-icon">☕</div>
+                    <div class="task-info">
+                        <h3>制作拿铁咖啡</h3>
+                        <p>预计用时：5分钟</p>
+                    </div>
+                </div>
+                <div class="task-meta">
+                    <span class="task-tag">4个步骤</span>
+                    <span class="task-tag">需要练习</span>
+                </div>
+            </div>
+
+            <div class="task-card" onclick="startTask('shelf')">
+                <div class="task-card-header">
+                    <div class="task-icon">📦</div>
+                    <div class="task-info">
+                        <h3>整理货架商品</h3>
+                        <p>预计用时：10分钟</p>
+                    </div>
+                </div>
+                <div class="task-meta">
+                    <span class="task-tag">3个步骤</span>
+                    <span class="task-tag">每日必做</span>
+                </div>
+            </div>
+
+            <div class="task-card" onclick="startTask('cashier')">
+                <div class="task-card-header">
+                    <div class="task-icon">💰</div>
+                    <div class="task-info">
+                        <h3>收银结账</h3>
+                        <p>预计用时：3分钟</p>
+                    </div>
+                </div>
+                <div class="task-meta">
+                    <span class="task-tag">5个步骤</span>
+                    <span class="task-tag">细心核对</span>
+                </div>
+            </div>
+
+            <div class="tip-box">
+                💡 提示：点击任务卡片开始，每一步都有语音播报哦！
+            </div>
+        </div>
+
+        <!-- 任务执行页 -->
+        <div id="taskPage" class="page">
+            <button class="back-btn" onclick="goHome()">
+                <span>←</span> 返回首页
+            </button>
+
+            <div class="current-step">
+                <div class="step-counter">
+                    步骤 <span id="currentStepNum">1</span> / <span id="totalSteps">4</span>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 25%"></div>
+                </div>
+
+                <div class="step-image" id="stepIcon">☕</div>
+                
+                <div class="step-instruction" id="stepText">
+                    准备一个干净的中号咖啡杯
+                </div>
+
+                <button class="voice-btn" onclick="speakCurrentStep()">
+                    <span>🔊</span> 播放语音
+                </button>
+
+                <div class="timer-box" id="timerBox" style="display: none;">
+                    <div class="timer-label">⏱️ 需要等待</div>
+                    <div class="timer-display" id="timerDisplay">25</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn btn-secondary" onclick="prevStep()">
+                        ← 上一步
+                    </button>
+                    <button class="action-btn btn-primary" onclick="nextStep()">
+                        完成了！→
+                    </button>
+                </div>
+            </div>
+
+            <div class="tip-box" id="stepTip">
+                💡 把杯子放在咖啡机下面，准备接咖啡
+            </div>
+        </div>
+
+        <!-- 完成页 -->
+        <div id="successPage" class="page">
+            <div class="success-page">
+                <div class="success-icon">🎉</div>
+                <h2 class="success-title">太棒了！</h2>
+                <p class="success-message">
+                    你成功完成了<br>
+                    <strong id="completedTaskName">制作拿铁咖啡</strong>
+                </p>
+
+                <div class="star-reward">
+                    <div style="font-size: 20px; color: #666; margin-bottom: 10px;">获得奖励</div>
+                    <div class="stars">⭐⭐⭐⭐⭐</div>
+                    <div style="font-size: 18px; color: #E67E22; font-weight: 700;">完美完成！</div>
+                </div>
+
+                <p style="font-size: 18px; color: #666; margin: 20px 0;">
+                    你做得很好！继续加油 💪
+                </p>
+
+                <button class="back-home-btn" onclick="goHome()">
+                    返回首页
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 任务数据
+        const tasks = {
+            latte: {
+                name: '制作拿铁咖啡',
+                icon: '☕',
+                steps: [
+                    {
+                        icon: '☕',
+                        text: '准备一个干净的中号咖啡杯',
+                        tip: '把杯子放在咖啡机下面，准备接咖啡',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '☕',
+                        text: '按下咖啡机按钮，萃取浓缩咖啡',
+                        tip: '等待咖啡液流出，大概需要25秒',
+                        hasTimer: true,
+                        timerSeconds: 25
+                    },
+                    {
+                        icon: '🥛',
+                        text: '加入牛奶到杯子的这条线',
+                        tip: '牛奶要倒到杯子上标记的横线位置',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '✨',
+                        text: '用勺子轻轻搅拌，完成！',
+                        tip: '搅拌3圈，让咖啡和牛奶混合均匀',
+                        hasTimer: false
+                    }
+                ]
+            },
+            shelf: {
+                name: '整理货架商品',
+                icon: '📦',
+                steps: [
+                    {
+                        icon: '📋',
+                        text: '查看今天的整理清单',
+                        tip: '看看哪些商品需要补货',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '📦',
+                        text: '把商品从仓库搬到货架',
+                        tip: '一次不要拿太多，小心别掉了',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '✅',
+                        text: '把商品摆放整齐，标签朝外',
+                        tip: '同样的商品放在一起，方便顾客找到',
+                        hasTimer: false
+                    }
+                ]
+            },
+            cashier: {
+                name: '收银结账',
+                icon: '💰',
+                steps: [
+                    {
+                        icon: '😊',
+                        text: '微笑说：您好，请问需要什么？',
+                        tip: '声音要大一点，让顾客听清楚',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '📱',
+                        text: '扫描商品条形码',
+                        tip: '听到"滴"的一声表示扫描成功',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '💰',
+                        text: '告诉顾客：一共XX元',
+                        tip: '看着屏幕上的金额，清楚地读出来',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '💳',
+                        text: '收款并确认支付成功',
+                        tip: '听到收款成功的提示音',
+                        hasTimer: false
+                    },
+                    {
+                        icon: '🛍️',
+                        text: '把商品装袋，说：谢谢光临！',
+                        tip: '把商品小心地放进袋子，递给顾客',
+                        hasTimer: false
+                    }
+                ]
+            }
+        };
+
+        let currentTask = null;
+        let currentStepIndex = 0;
+        let timerInterval = null;
+
+        // 开始任务
+        function startTask(taskId) {
+            currentTask = tasks[taskId];
+            currentStepIndex = 0;
+            showPage('taskPage');
+            renderStep();
+        }
+
+        // 渲染当前步骤
+        function renderStep() {
+            const step = currentTask.steps[currentStepIndex];
+            document.getElementById('currentStepNum').textContent = currentStepIndex + 1;
+            document.getElementById('totalSteps').textContent = currentTask.steps.length;
+            document.getElementById('progressBar').style.width = 
+                ((currentStepIndex + 1) / currentTask.steps.length * 100) + '%';
+            document.getElementById('stepIcon').textContent = step.icon;
+            document.getElementById('stepText').textContent = step.text;
+            document.getElementById('stepTip').innerHTML = '💡 ' + step.tip;
+
+            // 处理计时器
+            const timerBox = document.getElementById('timerBox');
+            if (step.hasTimer) {
+                timerBox.style.display = 'block';
+                startTimer(step.timerSeconds);
+            } else {
+                timerBox.style.display = 'none';
+                stopTimer();
+            }
+
+            // 自动播放语音
+            setTimeout(() => speakCurrentStep(), 500);
+        }
+
+        // 语音播报
+        function speakCurrentStep() {
+            if ('speechSynthesis' in window) {
+                const step = currentTask.steps[currentStepIndex];
+                const utterance = new SpeechSynthesisUtterance(step.text);
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8;
+                utterance.pitch = 1;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // 计时器
+        function startTimer(seconds) {
+            stopTimer();
+            let remaining = seconds;
+            document.getElementById('timerDisplay').textContent = remaining;
+            
+            timerInterval = setInterval(() => {
+                remaining--;
+                document.getElementById('timerDisplay').textContent = remaining;
+                if (remaining <= 0) {
+                    stopTimer();
+                    // 播放提示音
+                    if ('speechSynthesis' in window) {
+                        const utterance = new SpeechSynthesisUtterance('时间到了！');
+                        utterance.lang = 'zh-CN';
+                        speechSynthesis.speak(utterance);
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        // 下一步
+        function nextStep() {
+            if (currentStepIndex < currentTask.steps.length - 1) {
+                currentStepIndex++;
+                renderStep();
+            } else {
+                completeTask();
+            }
+        }
+
+        // 上一步
+        function prevStep() {
+            if (currentStepIndex > 0) {
+                currentStepIndex--;
+                renderStep();
+            }
+        }
+
+        // 完成任务
+        function completeTask() {
+            stopTimer();
+            document.getElementById('completedTaskName').textContent = currentTask.name;
+            showPage('successPage');
+            
+            // 播放祝贺语音
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance('太棒了！任务完成！');
+                utterance.lang = 'zh-CN';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // 返回首页
+        function goHome() {
+            stopTimer();
+            currentTask = null;
+            currentStepIndex = 0;
+            showPage('homePage');
+        }
+
+        // 切换页面
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+        }
+    </script>
+</body>
+</html>
